@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>掲示板テスト</title>
+</head>
+<body>
+
+<h1>掲示板テスト</h1>
+
+<h2>投稿</h2>
+
+<input
+  type="text"
+  id="username"
+  placeholder="ユーザー名"
+>
+
+<input
+  type="text"
+  id="text"
+  placeholder="メッセージ"
+>
+
+<button onclick="postMessage()">
+投稿
+</button>
+
+<hr>
+
+<h2>一覧取得</h2>
+
+<button onclick="getMessages()">
+取得
+</button>
+
+<ul id="messageList"></ul>
+
+<script>
+async function getMessages() {
+
+  const response =
+    await fetch("/api/messages");
+
+  const data =
+    await response.json();
+
+  const list =
+    document.getElementById("messageList");
+
+  list.innerHTML = "";
+
+  data.forEach(message => {
+
+    const li =
+      document.createElement("li");
+
+    li.innerHTML =
+      `${message.id}
+       : ${message.username}
+       - ${message.text}
+       <button onclick="deleteMessage(${message.id})">
+       削除
+       </button>`;
+
+    list.appendChild(li);
+  });
+}
+
+async function postMessage() {
+
+  const username =
+    document.getElementById("username").value;
+
+  const text =
+    document.getElementById("text").value;
+
+  await fetch("/api/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      username,
+      text
+    })
+  });
+
+  getMessages();
+}
+
+async function deleteMessage(id) {
+
+  await fetch(`/api/messages/${id}`, {
+    method: "DELETE"
+  });
+
+  getMessages();
+}
+
+getMessages();
+</script>
+
+</body>
+</html>
